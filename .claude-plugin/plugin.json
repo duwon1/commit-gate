@@ -1,0 +1,11 @@
+{
+  "name": "commit-gate",
+  "description": "Checks Claude's git commits before they run: blocks secrets, secret files, --no-verify and unstaged add+commit chains; asks before committing to main.",
+  "version": "0.1.0",
+  "author": {
+    "name": "duwon1",
+    "url": "https://github.com/duwon1"
+  },
+  "repository": "https://github.com/duwon1/commit-gate",
+  "license": "MIT"
+}

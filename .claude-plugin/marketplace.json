@@ -1,0 +1,16 @@
+{
+  "name": "commit-gate",
+  "description": "A pre-commit gate for Claude Code: checks staged changes before Claude runs git commit.",
+  "owner": {
+    "name": "duwon1",
+    "url": "https://github.com/duwon1"
+  },
+  "plugins": [
+    {
+      "name": "commit-gate",
+      "description": "Checks Claude's git commits before they run: blocks secrets, secret files, --no-verify and unstaged add+commit chains; asks before committing to main.",
+      "source": "./",
+      "category": "security"
+    }
+  ]
+}
