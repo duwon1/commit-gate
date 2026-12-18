@@ -44,7 +44,8 @@ class GateTest(unittest.TestCase):
     def stage(self, name, content):
         path = self.repo / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8", newline="\n")
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(content)
         git(self.repo, "add", "--", name)
 
     def event(self, command, tool="Bash", cwd=None):
