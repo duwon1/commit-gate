@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if python3 -c \"\" >/dev/null 2>&1; then python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py\"; else python \"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py\"; fi",
+            "command": "for py in python3 python \"py -3\"; do if $py -c \"import sys; sys.exit(sys.version_info < (3, 9))\" >/dev/null 2>&1; then exec $py \"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py\"; fi; done; echo \"commit-gate: Python 3.9 or newer not found\" >&2; exit 1",
             "if": "Bash(git*commit*)",
             "timeout": 15
           }
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if python3 -c \"\" >/dev/null 2>&1; then python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py\"; else python \"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py\"; fi",
+            "command": "for py in python3 python \"py -3\"; do if $py -c \"import sys; sys.exit(sys.version_info < (3, 9))\" >/dev/null 2>&1; then exec $py \"${CLAUDE_PLUGIN_ROOT}/scripts/gate.py\"; fi; done; echo \"commit-gate: Python 3.9 or newer not found\" >&2; exit 1",
             "if": "PowerShell(git*commit*)",
             "timeout": 15
           }

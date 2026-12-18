@@ -1,11 +1,13 @@
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-GATE = Path(__file__).resolve().parent.parent / "scripts" / "gate.py"
+PLUGIN = Path(__file__).resolve().parent.parent
+GATE = PLUGIN / "scripts" / "gate.py"
 
 # Assembled at runtime so this file never contains a string the gate would block.
 FAKE_KEYS = {
@@ -45,16 +47,18 @@ class GateTest(unittest.TestCase):
         path.write_text(content, encoding="utf-8", newline="\n")
         git(self.repo, "add", "--", name)
 
-    def run_gate(self, command, tool="Bash", cwd=None):
-        event = {
+    def event(self, command, tool="Bash", cwd=None):
+        return json.dumps({
             "hook_event_name": "PreToolUse",
             "tool_name": tool,
             "tool_input": {"command": command},
             "cwd": str(cwd or self.repo),
-        }
+        }).encode()
+
+    def run_gate(self, command, tool="Bash", cwd=None):
         return subprocess.run(
             [sys.executable, str(GATE)],
-            input=json.dumps(event).encode(),
+            input=self.event(command, tool, cwd),
             capture_output=True,
         )
 
@@ -196,6 +200,27 @@ class GateTest(unittest.TestCase):
         self.assertTrue(proc.stdout.isascii())
         reason = json.loads(proc.stdout)["hookSpecificOutput"]["permissionDecisionReason"]
         self.assertIn("설정.py:1", reason)
+
+    @unittest.skipUnless(shutil.which("sh"), "the hook command needs sh")
+    def test_hook_command_finds_python_and_runs_the_gate(self):
+        hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))
+        commands = {
+            handler["command"]
+            for group in hooks["hooks"]["PreToolUse"]
+            for handler in group["hooks"]
+        }
+        self.assertEqual(len(commands), 1, "Bash and PowerShell handlers must run the same command")
+        # Claude Code substitutes this placeholder before handing the command to the shell.
+        command = commands.pop().replace("${CLAUDE_PLUGIN_ROOT}", str(PLUGIN))
+        self.stage("config.py", f'key = "{AWS_KEY}"\n')
+        proc = subprocess.run(
+            [shutil.which("sh"), "-c", command],
+            input=self.event("git commit -m x"),
+            capture_output=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode(errors="replace"))
+        decision = json.loads(proc.stdout)["hookSpecificOutput"]["permissionDecision"]
+        self.assertEqual(decision, "deny")
 
     def test_broken_input_fails_open(self):
         proc = subprocess.run([sys.executable, str(GATE)], input=b"not json", capture_output=True)
