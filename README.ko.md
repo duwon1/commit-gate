@@ -27,7 +27,9 @@ hook은 명령이 실행되기 전에 돌아갑니다. `git add . && git commit 
 
 ## 써 보기
 
-필요한 것: Claude Code, Python 3, Git. Windows에서는 hook 명령이 Git Bash에서 실행되므로 Git for Windows가 필요합니다.
+Windows, macOS, Linux에서 동작합니다.
+
+필요한 것: Claude Code, Git, Python 3.9 이상. hook은 Python을 `python3`, `python`, `py -3` 순서로 찾습니다. Windows에서는 hook 명령이 Git Bash에서 실행되므로 Git for Windows가 필요하고, PowerShell만 있는 Windows 환경은 지원하지 않습니다.
 
 Claude Code 안에서 이 저장소로부터 설치합니다.
 
@@ -66,15 +68,13 @@ claude --plugin-dir path/to/commit-gate
 
 ## 검증
 
-Windows 10, Claude Code 2.1.352, Python 3.14.6, Git 2.56.1에서 확인했습니다. macOS와 Linux에서는 실행해 보지 않았습니다.
-
-자동 테스트 17개 통과:
+자동 테스트: push할 때마다 GitHub Actions가 Ubuntu, macOS, Windows에서 각각 Python 3.9와 최신 Python 3으로 테스트 18개를 실행합니다. 작업 6개가 모두 통과합니다. 테스트 하나는 `hooks/hooks.json`의 hook 명령을 `sh`로 실행하므로, Python을 찾는 부분도 세 운영체제에서 확인됩니다.
 
 ```
 python -m unittest discover -s tests -v
 ```
 
-실제 세션(`claude -p --plugin-dir`로 실행):
+실제 Claude Code 세션은 Windows 10에서만 실행했습니다(Claude Code 2.1.352, Python 3.14.6, Git 2.56.1, `claude -p --plugin-dir`). macOS와 Linux에서는 테스트는 통과하지만 plugin을 Claude Code에 불러와 보지는 않았습니다.
 
 - 가짜 AWS 키가 든 파일을 스테이징한 상태. Claude가 `git commit -m "add config"`를 실행했고 다음 메시지를 받았습니다.
 

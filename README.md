@@ -27,7 +27,9 @@ The hook runs before the command does. With `git add . && git commit -m x`, noth
 
 ## Try it
 
-Requirements: Claude Code, Python 3, Git. On Windows, Git for Windows is needed because the hook command runs in Git Bash.
+It runs on Windows, macOS and Linux.
+
+Requirements: Claude Code, Git, and Python 3.9 or newer. The hook looks for Python as `python3`, then `python`, then `py -3`. On Windows the hook command runs in Git Bash, so Git for Windows is required; a Windows setup that has only PowerShell is not supported.
 
 Install it from this repository, inside Claude Code:
 
@@ -66,15 +68,13 @@ Then ask Claude to commit something. To see a block, stage a file that contains 
 
 ## Verification
 
-Checked on Windows 10 with Claude Code 2.1.352, Python 3.14.6 and Git 2.56.1. Not run on macOS or Linux.
-
-Automated tests, 17 passing:
+Automated tests: 18 tests run on every push through GitHub Actions, on Ubuntu, macOS and Windows, each with Python 3.9 and the latest Python 3. All six jobs pass. One test runs the hook command from `hooks/hooks.json` through `sh`, so the Python lookup is exercised on all three systems.
 
 ```
 python -m unittest discover -s tests -v
 ```
 
-Real sessions, run with `claude -p --plugin-dir`:
+Real Claude Code sessions were run on Windows 10 only (Claude Code 2.1.352, Python 3.14.6, Git 2.56.1), with `claude -p --plugin-dir`. On macOS and Linux the tests pass but the plugin has not been loaded into Claude Code there.
 
 - A staged file with a fake AWS key. Claude ran `git commit -m "add config"` and got back:
 
